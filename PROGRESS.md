@@ -182,10 +182,15 @@ updated after every significant milestone. Status markers:
 
 ### Stage 10 — Publication
 
-- [ ] Replace the fork contents at
-      <https://github.com/kroniksdwdwd/Rustify-Reworked> with this tree.
-- [ ] Push the `main` branch (screenshots stay local for privacy; `.gitignore`).
-- [ ] Create release `v0.4.0` with the installer and portable ZIP.
+- [x] Fork contents replaced and pushed to
+      <https://github.com/kroniksdwdwd/Rustify-Reworked> (`main`, commit
+      `a2da4cb`); original files replaced by the rework, MIT licence and the
+      preserved original docs kept.
+- [x] Release published: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.0>
+      with `Rustify-Reworked-0.4.0-x64-setup.exe`,
+      `Rustify-Reworked-0.4.0-win64.zip` and `SHA256SUMS.txt`.
+- [x] Screenshots intentionally not committed (they show the signed-in account
+      and playlists); the local copies remain in `screenshots\`.
 
 
 ---
@@ -272,7 +277,14 @@ Packaged output:
 - `dist\Rustify Reworked\extensions\ublock\` (31.7 MB uBOL payload)
 - `dist\Rustify Reworked\LICENSE.txt`, `NOTICE.txt`, `README.txt`,
   `UBOL_LICENSE.txt`, `UBOL_SOURCE.txt`
-- `dist\Rustify-Reworked-0.4.0-win64.zip` (single-file portable bundle, 14.6 MB)
+- `dist\Rustify-Reworked-0.4.0-win64.zip` (single-file portable bundle, 14.7 MB)
+- `dist\Rustify-Reworked-0.4.0-x64-setup.exe` (NSIS per-user installer, 6.6 MB)
+- `dist\SHA256SUMS.txt`
+
+Published:
+
+- Repository: <https://github.com/kroniksdwdwd/Rustify-Reworked>
+- Release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.0>
 
 ---
 
