@@ -8,7 +8,7 @@ Rustify Reworked is a locally maintained modification of the original
 - Original project: <https://github.com/new-Sinote/Rustify>
 - Original copyright: Copyright (c) 2026 Rustify contributors
 - Original licence: MIT (see `LICENSE` and `docs/ORIGINAL_LICENSE.txt`)
-- Modifications: Copyright (c) 2026 Rustify Reworked contributors
+- Modifications: Copyright (c) 2026 kroniksdwdwd
 
 The original MIT licence and copyright notice are preserved unchanged in
 `LICENSE`. The rework does not claim the original application code as wholly
