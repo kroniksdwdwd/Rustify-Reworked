@@ -247,7 +247,8 @@ updated after every significant milestone. Status markers:
       **Close Rustify Reworked**.
 - [x] Verified `WM_CLOSE`: window becomes invisible, process stays alive in the
       tray, log shows `close_requested_hidden_to_tray` and `memory=park`.
-- [ ] Package 0.4.3 and publish.
+- [x] Package 0.4.3 and publish:
+      <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.3>.
 
 
 ---
