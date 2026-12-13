@@ -1,6 +1,6 @@
 # Architecture — Rustify Reworked
 
-This document describes the 0.4.1 rework. It is derived from the original
+This document describes the 0.4.2 rework. It is derived from the original
 Rustify design; see `docs/ORIGINAL_README.md` for the original project.
 
 ## Goals
@@ -61,8 +61,11 @@ the action popup) and can open it:
 main executable. It scans `extensions\`, reads each `manifest.json`, resolves
 Chrome i18n placeholders (`__MSG_extName__`) from `_locales`, copies new
 extension folders in, deletes them after confirmation, and starts the main app
-with `--extension-page` for settings. The main app keeps its own navigation
-policy; the manager only edits folders on disk.
+with `--extension-page` for settings. It can also fetch a public extension from
+the Chrome Web Store update endpoint: the response is a CRX2/CRX3 container, the
+ZIP payload is extracted with path and size limits, and the result is installed
+under `extensions\<display name>`. The main app keeps its own navigation policy;
+the manager only edits folders on disk.
 
 ## Startup sequence
 

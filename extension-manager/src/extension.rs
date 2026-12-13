@@ -10,9 +10,6 @@ pub struct ExtensionManifest {
     pub name: String,
     pub version: String,
     pub description: Option<String>,
-    pub author: Option<String>,
-    pub permissions: Option<Vec<String>>,
-    pub host_permissions: Option<Vec<String>>,
     #[serde(rename = "options_ui")]
     pub options_ui: Option<OptionsUi>,
     pub options_page: Option<String>,

@@ -1,12 +1,15 @@
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
+use std::sync::mpsc::{self, TryRecvError};
+use std::time::Duration;
 
 use eframe::egui;
 use egui::{CollapsingHeader, Label, RichText, TextEdit};
 use rfd::FileDialog;
 
 use crate::extension::{scan_extensions, ExtensionInfo};
+use crate::store::{self, DownloadMsg};
 
 pub struct ExtensionManagerApp {
     extensions_dir: PathBuf,
@@ -14,6 +17,10 @@ pub struct ExtensionManagerApp {
     selected_extension: Option<usize>,
     show_add_dialog: bool,
     new_extension_path: String,
+    show_store_dialog: bool,
+    store_input: String,
+    download_rx: Option<mpsc::Receiver<DownloadMsg>>,
+    download_status: Option<String>,
     pending_remove: Option<usize>,
     message: Option<String>,
     message_type: MessageType,
@@ -42,6 +49,10 @@ impl ExtensionManagerApp {
             selected_extension: None,
             show_add_dialog: false,
             new_extension_path: String::new(),
+            show_store_dialog: false,
+            store_input: String::new(),
+            download_rx: None,
+            download_status: None,
             pending_remove: None,
             message: None,
             message_type: MessageType::Info,
@@ -300,6 +311,146 @@ impl ExtensionManagerApp {
             });
     }
 
+    fn start_store_download(&mut self) {
+        let Some(id) = store::parse_extension_id(&self.store_input) else {
+            self.show_message(
+                "Enter a Chrome Web Store link or the 32-character extension ID".to_string(),
+                MessageType::Warning,
+            );
+            return;
+        };
+
+        if self.download_rx.is_some() {
+            return;
+        }
+
+        let root = store::extensions_root(&self.extensions_dir);
+        if let Err(error) = fs::create_dir_all(&root) {
+            self.show_message(
+                format!("Could not create {}: {error}", root.display()),
+                MessageType::Error,
+            );
+            return;
+        }
+
+        let (sender, receiver) = mpsc::channel();
+        std::thread::spawn(move || store::download_and_install(&id, &root, sender));
+
+        self.download_rx = Some(receiver);
+        self.download_status = Some("Contacting Chrome Web Store…".to_string());
+    }
+
+    fn poll_download(&mut self) {
+        let mut status = None;
+        let mut finished = None;
+
+        if let Some(receiver) = self.download_rx.as_ref() {
+            loop {
+                match receiver.try_recv() {
+                    Ok(DownloadMsg::Status(update)) => status = Some(update),
+                    Ok(DownloadMsg::Done(result)) => {
+                        finished = Some(result);
+                        break;
+                    }
+                    Err(TryRecvError::Empty) => break,
+                    Err(TryRecvError::Disconnected) => {
+                        finished =
+                            Some(Err("the download worker stopped unexpectedly".to_string()));
+                        break;
+                    }
+                }
+            }
+        }
+
+        if let Some(status) = status {
+            self.download_status = Some(status);
+        }
+
+        let Some(result) = finished else {
+            return;
+        };
+
+        self.download_rx = None;
+        self.download_status = None;
+
+        match result {
+            Ok(folder) => {
+                self.extensions = scan_extensions(&self.extensions_dir);
+                self.show_store_dialog = false;
+                self.store_input.clear();
+                self.show_message(
+                    format!("Installed “{folder}” from Chrome Web Store"),
+                    MessageType::Info,
+                );
+            }
+            Err(error) => {
+                self.show_message(
+                    format!("Chrome Web Store install failed: {error}"),
+                    MessageType::Error,
+                );
+            }
+        }
+    }
+
+    fn show_store_dialog(&mut self, ctx: &egui::Context) {
+        if !self.show_store_dialog {
+            return;
+        }
+
+        let downloading = self.download_rx.is_some();
+
+        egui::Window::new("Install from Chrome Web Store")
+            .collapsible(false)
+            .resizable(false)
+            .show(ctx, |ui| {
+                ui.label("Paste a Chrome Web Store link or the 32-character extension ID:");
+                ui.add_space(4.0);
+                ui.add(
+                    TextEdit::singleline(&mut self.store_input)
+                        .desired_width(430.0)
+                        .hint_text("https://chromewebstore.google.com/detail/…/<id>"),
+                );
+
+                if let Some(status) = &self.download_status {
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        ui.spinner();
+                        ui.add(Label::new(
+                            RichText::new(status).color(egui::Color32::LIGHT_BLUE),
+                        ));
+                    });
+                }
+
+                ui.add_space(10.0);
+                ui.horizontal(|ui| {
+                    if ui
+                        .add_enabled(!downloading, egui::Button::new("Install"))
+                        .clicked()
+                    {
+                        self.start_store_download();
+                    }
+                    if ui
+                        .add_enabled(!downloading, egui::Button::new("Cancel"))
+                        .clicked()
+                    {
+                        self.show_store_dialog = false;
+                        self.store_input.clear();
+                    }
+                });
+
+                ui.add_space(6.0);
+                ui.add(Label::new(
+                    RichText::new(
+                        "Downloads the public CRX through Google's update service using a \
+                         Chrome user agent. Free public extensions work; paid, region-locked \
+                         or MV2-only ones may fail.",
+                    )
+                    .weak()
+                    .small(),
+                ));
+            });
+    }
+
     fn show_remove_dialog(&mut self, ctx: &egui::Context) {
         let Some(index) = self.pending_remove else {
             return;
@@ -354,6 +505,11 @@ impl Default for ExtensionManagerApp {
 
 impl eframe::App for ExtensionManagerApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll_download();
+        if self.download_rx.is_some() {
+            ctx.request_repaint_after(Duration::from_millis(200));
+        }
+
         egui::CentralPanel::default().show(ctx, |ui| {
             ui.heading("Rustify Extension Manager");
             ui.add_space(10.0);
@@ -377,6 +533,9 @@ impl eframe::App for ExtensionManagerApp {
                 if ui.button("Add Extension").clicked() {
                     self.show_add_dialog = true;
                 }
+                if ui.button("Install from Store").clicked() {
+                    self.show_store_dialog = true;
+                }
                 if ui.button("Refresh").clicked() {
                     self.extensions = scan_extensions(&self.extensions_dir);
                     self.show_message("Extensions refreshed".to_string(), MessageType::Info);
@@ -395,6 +554,7 @@ impl eframe::App for ExtensionManagerApp {
         });
 
         self.show_add_dialog(ctx);
+        self.show_store_dialog(ctx);
         self.show_remove_dialog(ctx);
     }
 }

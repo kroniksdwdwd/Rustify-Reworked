@@ -1,6 +1,6 @@
 # Rustify Reworked — Development Journal
 
-Last updated: 2026-12-13 (0.4.1 — extension settings, manager, release)
+Last updated: 2026-12-13 (0.4.2 — Chrome Web Store downloads in the manager)
 
 This file is the authoritative running log for the Rustify Reworked refactor. It is
 updated after every significant milestone. Status markers:
@@ -221,6 +221,21 @@ updated after every significant milestone. Status markers:
 - [x] Publish the updated repository and the v0.4.1 release assets:
       <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>.
 
+### Stage 12 — Chrome Web Store downloads (0.4.2)
+
+- [x] Extension Manager: “Install from Store” dialog accepting a store URL or
+      32-character extension ID.
+- [x] Chrome-user-agent request to Google's CRX update endpoint; clear errors for
+      HTTP 204/404/other and a size cap.
+- [x] CRX2/CRX3 container parsing and safe ZIP extraction with path-traversal
+      and unpacked-size limits.
+- [x] Background worker plus progress/error reporting; duplicate-name guard;
+      cleanup of half-extracted folders.
+- [x] Install under `extensions\<localized display name>` and refresh the list.
+- [x] Unit tests for ID parsing, folder-name sanitizing and an opt-in live
+      download test.
+- [ ] Rebuild 0.4.2, repackage installer/portable, publish repository and release.
+
 
 ---
 
@@ -296,6 +311,10 @@ updated after every significant milestone. Status markers:
 - `cargo check`: clean. `cargo clippy --all-targets -- -D warnings`: clean.
 - `cargo test --release`: **10 passed, 0 failed** (window state, URL policy,
   timers, `--extension-page` parsing).
+- Extension Manager `cargo test --release`: **2 passed** plus an opt-in live
+  Chrome Web Store test (`--ignored`): **1 passed** (download, CRX3 parse, ZIP
+  extraction, manifest read).
+- `cargo clippy --release --all-targets -- -D warnings`: clean for both crates.
 - Binary size: **1,042,944 bytes** (original baseline build 1,201,152 bytes).
   Extension manager: **3,914,752 bytes**.
 - Startup `window_ready_ms`: **893** in the packaged 0.4.1 run (varies with the
@@ -324,10 +343,23 @@ Packaged output (0.4.1):
   SHA-256 `4bd136…b4ef`)
 - `dist\SHA256SUMS.txt`
 
+Packaged output (0.4.2):
+
+- `dist\Rustify Reworked\rustify-reworked.exe` (version resource 0.4.2,
+  1,042,944 bytes)
+- `dist\Rustify Reworked\rustify-extension-manager.exe` (0.2.0, 5,060,096 bytes)
+- `dist\Rustify-Reworked-0.4.2-win64.zip` (portable bundle, 12,328,109 bytes,
+  SHA-256 `347e94…b71145b`)
+- `dist\Rustify-Reworked-0.4.2-x64-setup.exe` (NSIS per-user installer,
+  8,638,648 bytes, SHA-256 `c3328d…cdfa4`)
+- Startup smoke test: `window_ready_ms=646`, uBlock installed, login page
+  loaded (`page_load=finished host=open.spotify.com`).
+
 Published:
 
 - Repository: <https://github.com/kroniksdwdwd/Rustify-Reworked>
-- Release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>
+- Latest release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.2>
+- Previous release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>
 
 ---
 
@@ -338,18 +370,20 @@ Published:
 - `app/src/app.rs`, `config.rs`, `logging.rs`, `memory.rs`, `webview.rs`,
   `window.rs`, `tray.rs`, `platform.rs`, `assets.rs`, `extensions.rs` — modules.
 - `app/Cargo.toml` — name/version, `anyhow`, optimised release profile.
-- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.1 identity.
-- `app/installer/rustify.nsi`, `app/installer/build.ps1` — 0.4.1 metadata,
+- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.2 identity.
+- `app/installer/rustify.nsi`, `app/installer/build.ps1` — 0.4.2 metadata,
   extension-manager bundling, portable folder/zip and SHA-256 output.
-- `extension-manager/` — new standalone egui crate:
-  `Cargo.toml`, `src/main.rs`, `src/app.rs`, `src/extension.rs`, `src/utils.rs`.
+- `extension-manager/` — standalone egui crate:
+  `Cargo.toml`, `src/main.rs`, `src/app.rs`, `src/extension.rs`, `src/store.rs`,
+  `src/utils.rs` (Chrome Web Store download, CRX parsing, safe extraction).
 - `README.md` — project README; table of changes, requirements, privacy,
-  extension manager notes.
-- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log (0.4.1).
+  extension manager and Chrome Web Store notes.
+- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log (0.4.2).
 - `NOTICE.md` — provenance/credits; `LICENSE` left unchanged.
 - `docs/ORIGINAL_README.md`, `docs/ORIGINAL_LICENSE.txt` — preserved originals.
 - `screenshots/01-main-window.png` … `04-playlist-test.png`,
-  `05-extension-settings.png`, `06-extension-manager.png` — local captures
+  `05-extension-settings.png`, `06-extension-manager.png`,
+  `07-store-main.png`, `08-store-dialog.png` — local captures
   (screenshots are intentionally not committed).
 
 ---
@@ -372,13 +406,17 @@ Published:
 - `06-extension-manager.png` — standalone manager at
   `dist\Rustify Reworked\`: location resolved, “Installed extensions: 1”,
   “uBlock Origin Lite v2026.1124.1811” (localized name resolved).
+- `07-store-main.png` — 0.4.2 manager with the new **Install from Store**
+  button next to Add Extension and Refresh.
+- `08-store-dialog.png` — “Install from Chrome Web Store” dialog: URL/ID field,
+  Install/Cancel buttons and the CRX/user-agent caveat.
 
 ---
 
 ## 8. Next actions (current task)
 
 - [x] Project saved locally and pushed to GitHub.
-- [x] Ready 0.4.1 build produced in `dist\` and zipped.
+- [x] Ready 0.4.2 build produced in `dist\` and zipped.
 - [ ] Optional polish: retake 01/03 with a shorter window if the bottom
       edge overlaps another topmost window on this desktop.
 

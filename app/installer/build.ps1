@@ -2,7 +2,7 @@ param(
   [switch]$SkipBuild,
   [switch]$SkipUblockFetch,
   [string]$Makensis = "",
-  [string]$Version = "0.4.1"
+  [string]$Version = "0.4.2"
 )
 
 $ErrorActionPreference = "Stop"
@@ -102,7 +102,7 @@ Copy-Item (Join-Path $payload "SOURCE.txt") (Join-Path $portableDir "UBOL_SOURCE
 Copy-Item (Join-Path $rootDir "LICENSE") (Join-Path $portableDir "LICENSE.txt")
 Copy-Item (Join-Path $rootDir "NOTICE.md") (Join-Path $portableDir "NOTICE.txt")
 
-$managerLine = if (Test-Path $managerExe) { "Extension manager: rustify-extension-manager.exe (manage extensions\ folders)" } else { "" }
+$managerLine = if (Test-Path $managerExe) { "Extension manager: rustify-extension-manager.exe (add, remove and install public Chrome Web Store extensions)" } else { "" }
 $readme = @"
 Rustify Reworked $Version - portable build
 
@@ -112,6 +112,8 @@ Data: %LOCALAPPDATA%\Rustify Reworked
 The extensions\ublock folder is required for the bundled uBlock Origin Lite.
 Set RUSTIFY_DATA_DIR to reuse another profile.
 Extensions can be added under extensions\ or with --ext <folder>.
+Chrome Web Store downloads use a Chrome user agent; paid, region-locked or
+MV2-only extensions may fail.
 "@
 Set-Content -Path (Join-Path $portableDir "README.txt") -Encoding ASCII -Value $readme
 

@@ -1,5 +1,6 @@
 mod app;
 mod extension;
+mod store;
 mod utils;
 
 use eframe::NativeOptions;

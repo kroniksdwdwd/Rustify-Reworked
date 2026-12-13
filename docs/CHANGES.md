@@ -1,5 +1,27 @@
 # Change log — Rustify Reworked
 
+## 0.4.2 — 2026-12-13
+
+### Chrome Web Store downloads
+
+- Extension Manager: new **Install from Store** dialog. It accepts a full
+  Chrome Web Store URL or a bare 32-character extension ID.
+- The manager downloads the public CRX from Google's update service with a
+  Chrome user agent, validates the CRX2/CRX3 container, extracts the ZIP payload
+  with path-traversal and size checks (120 MB CRX / 400 MB unpacked) and installs
+  it under `extensions\<localized extension name>`.
+- Downloads run on a worker thread, so the manager stays responsive and reports
+  progress or a clear HTTP 204/404/other error.
+- The new folder is refused if an extension with the same display name is
+  already installed, and half-extracted folders are removed on failure.
+- Public free MV3 extensions work; paid, region-locked, unpublished or MV2-only
+  ones may not. The endpoint is undocumented and can change.
+
+### Packaging
+
+- Version bumped to 0.4.2; Extension Manager bumped to 0.2.0.
+- Installer and portable bundle continue to ship both executables.
+
 ## 0.4.1 — 2026-12-13
 
 ### Extensions

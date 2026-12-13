@@ -12,7 +12,7 @@ SetCompressorDictSize 64
 
 !define APP_NAME "Rustify Reworked"
 !ifndef APP_VERSION
-!define APP_VERSION "0.4.1"
+!define APP_VERSION "0.4.2"
 !endif
 !define APP_PUBLISHER "Rustify Reworked contributors"
 !define APP_EXE "rustify-reworked.exe"
@@ -26,12 +26,12 @@ InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel user
 
-VIProductVersion "0.4.1.0"
+VIProductVersion "0.4.2.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${APP_NAME} installer"
-VIAddVersionKey "FileVersion" "0.4.1.0"
+VIAddVersionKey "FileVersion" "0.4.2.0"
 VIAddVersionKey "LegalCopyright" "MIT (Rustify Reworked); original Rustify contributors"
 
 !define MUI_ICON "..\assets\rustify.ico"
