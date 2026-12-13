@@ -234,7 +234,8 @@ updated after every significant milestone. Status markers:
 - [x] Install under `extensions\<localized display name>` and refresh the list.
 - [x] Unit tests for ID parsing, folder-name sanitizing and an opt-in live
       download test.
-- [ ] Rebuild 0.4.2, repackage installer/portable, publish repository and release.
+- [x] Rebuild 0.4.2, repackage installer/portable, publish repository and
+      release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.2>.
 
 
 ---
