@@ -1,9 +1,30 @@
-# Rustify Reworked
+<p align="center">
+  <img src="app/assets/icon-256.png" width="100" alt="Rustify Reworked logo">
+</p>
+
+<h1 align="center">Rustify Reworked</h1>
 
 <p align="center">
   <strong>Your music. Your desktop. A standard Windows window.</strong><br>
   A native Windows shell for the official Spotify Web Player, rebuilt from the
   open-source Rustify project on top of Rust and WebView2.
+</p>
+
+<p align="center">
+  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/github/v/release/kroniksdwdwd/Rustify-Reworked?style=flat-square&label=release&color=1ed760" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square" alt="Windows 10 and 11">
+  <img src="https://img.shields.io/badge/language-Rust-orange?style=flat-square" alt="Rust">
+  <img src="https://img.shields.io/badge/telemetry-none-1ed760?style=flat-square" alt="No telemetry">
+</p>
+
+<p align="center">
+  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify_Reworked-v0.4.0-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify Reworked"></a>
+  <a href="https://www.scanrepo.dev/scan/github/kroniksdwdwd/Rustify-Reworked"><img src="https://img.shields.io/badge/Scan_with-ScanRepo-181717?style=for-the-badge&logo=github&logoColor=white" alt="Scan Rustify Reworked with ScanRepo"></a>
+</p>
+
+<p align="center">
+  <sub>Free to use · Open source · No telemetry · Windows 10/11 x64</sub>
 </p>
 
 Rustify Reworked is a locally maintained modification of
