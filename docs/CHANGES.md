@@ -1,5 +1,17 @@
 # Change log — Rustify Reworked
 
+## 0.4.3 — 2026-12-13
+
+### Fixed
+
+- The app could not be terminated: after `UserEvent::Quit`, the memory-policy
+  block unconditionally replaced `ControlFlow::Exit` with `WaitUntil`, so the
+  process kept running and only Task Manager could kill it.
+- Exit is now tracked by an explicit flag that is checked before the policy
+  deadline is applied.
+- The window Close button hides to the tray; the process exits only through the
+  tray menu item, now labelled **Close Rustify Reworked** (was **Quit**).
+
 ## 0.4.2 — 2026-12-13
 
 ### Chrome Web Store downloads

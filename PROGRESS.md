@@ -1,6 +1,6 @@
 # Rustify Reworked — Development Journal
 
-Last updated: 2026-12-13 (0.4.2 — Chrome Web Store downloads in the manager)
+Last updated: 2026-12-13 (0.4.3 — tray Close/exit fix)
 
 This file is the authoritative running log for the Rustify Reworked refactor. It is
 updated after every significant milestone. Status markers:
@@ -237,6 +237,18 @@ updated after every significant milestone. Status markers:
 - [x] Rebuild 0.4.2, repackage installer/portable, publish repository and
       release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.2>.
 
+### Stage 13 — Close/exit fix (0.4.3)
+
+- [x] Reproduced the report: after the tray Quit event set
+      `ControlFlow::Exit`, the memory-policy block replaced it with
+      `WaitUntil`, so the process never terminated.
+- [x] Track exit separately and check it before applying the policy deadline.
+- [x] Window Close hides to tray; full exit only via the tray item, renamed
+      **Close Rustify Reworked**.
+- [x] Verified `WM_CLOSE`: window becomes invisible, process stays alive in the
+      tray, log shows `close_requested_hidden_to_tray` and `memory=park`.
+- [ ] Package 0.4.3 and publish.
+
 
 ---
 
@@ -301,6 +313,7 @@ updated after every significant milestone. Status markers:
 | 2026-12-13 | Extension manager did not compile: E0502 (immutable borrow of `self.extensions` held across a closure that called `&mut self` methods) | Actions are collected into a local enum and applied after the list loop; settings receive a cloned entry | DONE |
 | 2026-12-13 | Extension manager showed `__MSG_extName__` instead of the extension name | Resolve Chrome i18n placeholders from `_locales/<default_locale>/messages.json`, fall back to the folder name | DONE |
 | 2026-12-13 | Installer and portable artifacts were still 0.4.0 and `build.ps1` only produced the setup EXE | Bumped resources/installer to 0.4.1; `build.ps1` now builds both apps, the portable folder, installer, zip and SHA-256 sums | DONE |
+| 2026-12-13 | App never exited: `ControlFlow::Exit` from tray Quit was overwritten by the memory-policy `WaitUntil` | Explicit `should_exit` flag checked before the policy block; tray item renamed **Close Rustify Reworked** | DONE |
 
 ---
 
@@ -356,11 +369,26 @@ Packaged output (0.4.2):
 - Startup smoke test: `window_ready_ms=646`, uBlock installed, login page
   loaded (`page_load=finished host=open.spotify.com`).
 
+Packaged output (0.4.3):
+
+- `dist\Rustify Reworked\rustify-reworked.exe` (version resource 0.4.3,
+  1,042,944 bytes)
+- `dist\Rustify Reworked\rustify-extension-manager.exe` (0.2.0, 5,060,096 bytes)
+- `dist\Rustify-Reworked-0.4.3-win64.zip` (portable bundle, 12,328,174 bytes,
+  SHA-256 `c676de…3ab6`)
+- `dist\Rustify-Reworked-0.4.3-x64-setup.exe` (NSIS per-user installer,
+  8,638,688 bytes, SHA-256 `05dba2…b13a`)
+- Close/exit smoke test: `WM_CLOSE` hides the window (`visible=False`), the
+  process stays in the tray and logs `close_requested_hidden_to_tray` +
+  `memory=park`.
+
 Published:
 
 - Repository: <https://github.com/kroniksdwdwd/Rustify-Reworked>
-- Latest release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.2>
-- Previous release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>
+- Latest release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.3>
+- Previous releases:
+  <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.2>,
+  <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>
 
 ---
 
@@ -371,15 +399,15 @@ Published:
 - `app/src/app.rs`, `config.rs`, `logging.rs`, `memory.rs`, `webview.rs`,
   `window.rs`, `tray.rs`, `platform.rs`, `assets.rs`, `extensions.rs` — modules.
 - `app/Cargo.toml` — name/version, `anyhow`, optimised release profile.
-- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.2 identity.
-- `app/installer/rustify.nsi`, `app/installer/build.ps1` — 0.4.2 metadata,
+- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.3 identity.
+- `app/installer/rustify.nsi`, `app/installer/build.ps1` — 0.4.3 metadata,
   extension-manager bundling, portable folder/zip and SHA-256 output.
 - `extension-manager/` — standalone egui crate:
   `Cargo.toml`, `src/main.rs`, `src/app.rs`, `src/extension.rs`, `src/store.rs`,
   `src/utils.rs` (Chrome Web Store download, CRX parsing, safe extraction).
 - `README.md` — project README; table of changes, requirements, privacy,
   extension manager and Chrome Web Store notes.
-- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log (0.4.2).
+- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log (0.4.3).
 - `NOTICE.md` — provenance/credits; `LICENSE` left unchanged.
 - `docs/ORIGINAL_README.md`, `docs/ORIGINAL_LICENSE.txt` — preserved originals.
 - `screenshots/01-main-window.png` … `04-playlist-test.png`,
@@ -417,7 +445,7 @@ Published:
 ## 8. Next actions (current task)
 
 - [x] Project saved locally and pushed to GitHub.
-- [x] Ready 0.4.2 build produced in `dist\` and zipped.
+- [x] Ready 0.4.3 build produced in `dist\` and zipped.
 - [ ] Optional polish: retake 01/03 with a shorter window if the bottom
       edge overlaps another topmost window on this desktop.
 

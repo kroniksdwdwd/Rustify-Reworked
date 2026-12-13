@@ -115,6 +115,10 @@ pub fn run() -> Result<()> {
     };
     let mut playing = false;
     let mut hidden = false;
+    // `ControlFlow::Exit` must not be overwritten by the memory-policy deadline
+    // below, otherwise the tray Close item only saves state and the process
+    // keeps running in the background.
+    let mut should_exit = false;
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
@@ -134,7 +138,7 @@ pub fn run() -> Result<()> {
                     logging::log("close_requested_hidden_to_tray");
                 } else {
                     logging::log("close_requested_exit");
-                    *control_flow = ControlFlow::Exit;
+                    should_exit = true;
                 }
             }
             Event::WindowEvent {
@@ -174,7 +178,7 @@ pub fn run() -> Result<()> {
             Event::UserEvent(UserEvent::Quit) => {
                 window::save_state(&window, &data_dir);
                 logging::log("quit_requested");
-                *control_flow = ControlFlow::Exit;
+                should_exit = true;
             }
             Event::UserEvent(UserEvent::About) => {
                 platform::show_about();
@@ -232,6 +236,11 @@ pub fn run() -> Result<()> {
                 logging::log("loop_destroyed");
             }
             _ => {}
+        }
+
+        if should_exit {
+            *control_flow = ControlFlow::Exit;
+            return;
         }
 
         if let Some(policy) = policy.as_mut() {

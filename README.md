@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify_Reworked-v0.4.2-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify Reworked"></a>
+  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify_Reworked-v0.4.3-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify Reworked"></a>
   <a href="https://www.scanrepo.dev/scan/github/kroniksdwdwd/Rustify-Reworked"><img src="https://img.shields.io/badge/Scan_with-ScanRepo-181717?style=for-the-badge&logo=github&logoColor=white" alt="Scan Rustify Reworked with ScanRepo"></a>
 </p>
 
@@ -46,7 +46,7 @@ It is not an official Spotify client and is not affiliated with Spotify AB.
 | Code layout | Single ~1,236-line `main.rs` | Modules for app lifecycle, config, logging, memory policy, webview, window, tray, platform, assets |
 | Startup | Two WebView2 child surfaces initialised | One WebView2 surface |
 | Spotify UI | Injected CSS hid the nav upgrade button and Install App link | Narrow upsell filter (nav button, download link, Premium dialog) + uBlock Origin Lite; playback, DRM and audio ads untouched |
-| Version | Rustify 0.3.0 | Rustify Reworked 0.4.2 |
+| Version | Rustify 0.3.0 | Rustify Reworked 0.4.3 |
 | Identity | Original Rustify metadata | New name, executable, version resource, README, notices |
 | Error handling | `Box<dyn Error>` + ad-hoc logging | `anyhow` contexts, graceful fallbacks, logged failures |
 | Tests | None | Unit tests for window-state parsing, URL policy and memory-trim scheduling |
@@ -59,8 +59,9 @@ The original MIT licence and copyright notice are preserved. See
 - Official `open.spotify.com` player in a native window.
 - Standard Windows 11 title bar with system Minimize, Maximize/Restore, Close.
 - Native resizing, snapping, DWM shadow, dark caption and rounded corners.
-- System tray: show, hide, reload, open data folder, about, quit.
-- Close-to-tray behaviour inherited from Rustify.
+- System tray: show, hide, reload, open data folder, about, close (exit).
+- The window Close button hides to the tray; the process exits only through
+  **Close Rustify Reworked** in the tray menu.
 - Single-instance guard; launching again focuses the existing window.
 - Window size, position and maximised state persistence.
 - Memory-conscious WebView2 lifecycle: trims after load, pause and idle periods.
@@ -257,7 +258,7 @@ Measured on this machine (Windows 11, paused/home, full process tree):
 | Build | Working set total | Private commit total |
 |---|---:|---:|
 | Original Rustify 0.3.0 build | 125.2 MB | 644.0 MB |
-| Rustify Reworked 0.4.2 | see `PROGRESS.md` final results | see `PROGRESS.md` |
+| Rustify Reworked 0.4.3 | see `PROGRESS.md` final results | see `PROGRESS.md` |
 
 These are local observations, not a controlled benchmark. WebView2 shares memory
 between processes, so private commit is not the same as physical RAM use.

@@ -15,7 +15,7 @@ pub fn setup(proxy: EventLoopProxy<UserEvent>) -> Result<TrayIcon> {
     let reload = MenuItem::with_id("reload", "Reload player", true, None);
     let data = MenuItem::with_id("data", "Open data folder", true, None);
     let about = MenuItem::with_id("about", "About Rustify Reworked", true, None);
-    let quit = MenuItem::with_id("quit", "Quit", true, None);
+    let quit = MenuItem::with_id("quit", "Close Rustify Reworked", true, None);
     let separator_one = PredefinedMenuItem::separator();
     let separator_two = PredefinedMenuItem::separator();
 

@@ -1,6 +1,6 @@
 # Architecture — Rustify Reworked
 
-This document describes the 0.4.2 rework. It is derived from the original
+This document describes the 0.4.3 rework. It is derived from the original
 Rustify design; see `docs/ORIGINAL_README.md` for the original project.
 
 ## Goals

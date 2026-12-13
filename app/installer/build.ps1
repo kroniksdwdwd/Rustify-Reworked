@@ -2,7 +2,7 @@ param(
   [switch]$SkipBuild,
   [switch]$SkipUblockFetch,
   [string]$Makensis = "",
-  [string]$Version = "0.4.2"
+  [string]$Version = "0.4.3"
 )
 
 $ErrorActionPreference = "Stop"
