@@ -29,7 +29,7 @@ if (-not $SkipBuild) {
   }
 }
 
-$exe = Join-Path $appDir "target\release\rustify.exe"
+$exe = Join-Path $appDir "target\release\rustify-reworked.exe"
 if (-not (Test-Path $exe)) { throw "missing $exe" }
 
 if (-not $Makensis) {
@@ -51,7 +51,7 @@ if (-not $Makensis -or -not (Test-Path $Makensis)) {
 }
 
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
-$setup = Join-Path $distDir "Rustify-0.3.0-x64-setup.exe"
+$setup = Join-Path $distDir "Rustify-Reworked-0.4.0-x64-setup.exe"
 if (Test-Path $setup) { Remove-Item $setup -Force }
 
 Push-Location (Join-Path $appDir "installer")

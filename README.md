@@ -1,332 +1,259 @@
- <p align="center">
-  <img src="app/assets/icon-256.png" width="100" alt="Rustify logo">
-</p>
-
-<h1 align="center">Rustify</h1>
+# Rustify Reworked
 
 <p align="center">
-  <strong>Your music. Your desktop. Less overhead.</strong><br>
-  A lightweight, native Windows desktop client for the official Spotify Web Player, built with Rust and WebView2.
+  <strong>Your music. Your desktop. A standard Windows window.</strong><br>
+  A native Windows shell for the official Spotify Web Player, rebuilt from the
+  open-source Rustify project on top of Rust and WebView2.
 </p>
 
-<p align="center">
-  <a href="https://github.com/new-Sinote/Rustify/releases/latest"><img src="https://img.shields.io/github/v/release/new-Sinote/Rustify?style=flat-square&label=release&color=1ed760" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?style=flat-square" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/language-Rust-orange?style=flat-square" alt="Rust">
-  <img src="https://img.shields.io/badge/telemetry-none-1ed760?style=flat-square" alt="No telemetry">
-</p>
+Rustify Reworked is a locally maintained modification of
+[Rustify](https://github.com/new-Sinote/Rustify). It keeps the original idea — a
+small native window around Spotify's own web player — while replacing the custom
+HTML title bar with the real Windows 11 title bar and restructuring the
+application into small, documented modules.
 
-<p align="center">
-  <a href="https://github.com/new-Sinote/Rustify/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify-v0.3.0-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify"></a>
-  <a href="https://www.scanrepo.dev/scan/github/new-Sinote/Rustify"><img src="https://img.shields.io/badge/Scan_with-ScanRepo-181717?style=for-the-badge&logo=github&logoColor=white" alt="Scan Rustify with ScanRepo"></a>
-</p>
-
-<p align="center">
-  <sub>Free to use · Open source · No telemetry · Windows 10/11 x64</sub>
-</p>
+It is not an official Spotify client and is not affiliated with Spotify AB.
 
 ---
 
-## What is Rustify?
+## What changed
 
-Rustify is an independent, lightweight Windows desktop application that wraps the **official Spotify Web Player** in a native Rust-powered shell.
+| Area | Original Rustify | Rustify Reworked |
+|---|---|---|
+| Window chrome | 40 px HTML/CSS title bar in a second WebView2, caption stripped with `WM_STYLECHANGING` | Real Windows 11 caption, system Minimize/Maximize/Restore/Close, native resize border and shadow |
+| WebViews | Two: Spotify player + custom chrome WebView | One: the Spotify player fills the whole client area |
+| Code layout | Single ~1,236-line `main.rs` | Modules for app lifecycle, config, logging, memory policy, webview, window, tray, platform, assets |
+| Startup | Two WebView2 child surfaces initialised | One WebView2 surface |
+| Spotify UI | Injected CSS hid the nav upgrade button and Install App link | Narrow upsell filter (nav button, download link, Premium dialog) + uBlock Origin Lite; playback, DRM and audio ads untouched |
+| Identity | Rustify 0.3.0 | Rustify Reworked 0.4.0, new metadata, README, notices |
+| Error handling | `Box<dyn Error>` + ad-hoc logging | `anyhow` contexts, graceful fallbacks, logged failures |
+| Tests | None | Unit tests for window-state parsing, URL policy and memory-trim scheduling |
 
-It combines the familiarity of Spotify with native Windows integration and a memory-conscious WebView2 lifecycle.
-
-And starting with **v0.3.0, Rustify includes uBlock Origin Lite**, bringing built-in content filtering directly into the application.
-
-No Electron. No unnecessary browser interface. No telemetry. Just your music in a lightweight desktop environment.
-
-## Highlights
-
-- **Built-in content filtering:** Includes the official, unmodified uBlock Origin Lite extension with its default rulesets.
-- **Lightweight:** Uses Microsoft's WebView2 runtime instead of bundling an entire Chromium browser.
-- **Native Windows experience:** System tray, native window controls, resize edges, and Windows media-session integration.
-- **Free and Premium support:** Uses Spotify's official web player, supporting both account types.
-- **Privacy-conscious:** No Rustify analytics, telemetry, proxying, or credential extraction.
-- **Open source:** Rustify's application code is licensed under MIT.
+The original MIT licence and copyright notice are preserved. See
+[Credits and licensing](#credits-and-licensing).
 
 ## Features
 
-| Feature | Description |
-|---|---|
-| Spotify Web Player | Official `open.spotify.com` experience |
-| uBlock Origin Lite | Bundled content filtering with default rulesets |
-| Accounts | Spotify Free and Premium |
-| Playback | Official Spotify playback and Widevine DRM |
-| Native window | Custom title bar, resize edges, and DWM shadow |
-| System tray | Show, hide, reload, and quit |
-| Close to tray | Keep Rustify running in the background |
-| Media integration | Windows System Media Transport Controls (SMTC) |
-| Single instance | Prevents multiple application instances |
-| Window persistence | Remembers window size and position |
-| Privacy | No Rustify telemetry or analytics |
-| Installation | Per-user installation without administrator privileges |
+- Official `open.spotify.com` player in a native window.
+- Standard Windows 11 title bar with system Minimize, Maximize/Restore, Close.
+- Native resizing, snapping, DWM shadow, dark caption and rounded corners.
+- System tray: show, hide, reload, open data folder, about, quit.
+- Close-to-tray behaviour inherited from Rustify.
+- Single-instance guard; launching again focuses the existing window.
+- Window size, position and maximised state persistence.
+- Memory-conscious WebView2 lifecycle: trims after load, pause and idle periods.
+- Strict navigation allowlist; external links open in the default browser.
+- Permissions, popups and downloads denied by default.
+- No telemetry, no proxying, no credential extraction.
+- Narrow cosmetic rule that hides the top-nav **Premium** upsell, the
+  **Install/Download app** link and the **Premium offer dialog**
+  (“Бери музыку с собой” / 3 months for $0).
+- Loads your own unpacked Chromium extensions from `extensions\` next to the
+  executable, `--ext <folder>` or `RUSTIFY_EXTENSIONS` (release build).
+- uBlock Origin Lite is bundled under `extensions\ublock`; the same loader also
+  accepts your own MV3 extensions (see below).
 
-## Content filtering with uBlock Origin Lite
+## Architecture
 
-<sub>Introduced in v0.3.0</sub>
-
-Rustify v0.3.0 bundles **uBlock Origin Lite (uBOL)**, the official, unmodified Chromium extension developed by Raymond Hill and contributors.
-
-Unlike a separate browser extension installation, uBOL is bundled with Rustify and loaded automatically into its WebView2 environment.
-
-### How it works
-
-- The official uBOL extension is included with the application.
-- Its default filtering rulesets are enabled.
-- The extension is installed automatically alongside Rustify.
-- No separate browser or extension installation is required.
-
-### Important limitations
-
-- Rustify does not guarantee a completely ad-free Spotify experience. Spotify audio advertisements may still play.
-- WebView2 does not expose uBOL's normal extension popup, dashboard, or per-site settings interface.
-- The bundled extension does not update independently. Updates require a new Rustify release.
-- Content filtering changes network request behaviour. Spotify account and service policies still apply.
-
-### Third-party licensing
-
-uBlock Origin Lite is licensed under GPL-3.0. Its licence and source information are distributed with the installer.
-
-Rustify's own application code remains MIT licensed.
-
-## Performance
-
-Rustify was designed around a simple idea: a paused music player shouldn't need to consume hundreds of megabytes indefinitely.
-
-The following results were measured on a Windows 11 x64 test machine using **Proportional Set Size (PSS)** across the complete process tree.
-
-<sub>These are v0.2.0 benchmark results, not v0.3.0 certification results.</sub>
-
-| Measurement | Rustify 0.2.0 | Spotify Desktop | Spotify in Edge |
-|---|---:|---:|---:|
-| Paused, hidden peak | **95.1 MB** | 754.6 MB | 754.2 MB |
-| Playing peak | **263.3 MB** | 773.4 MB | 732.7 MB |
-| Paused average | **60.0 MB** | — | — |
-| Playing average | **226.9 MB** | — | — |
-
-### Additional v0.2.0 measurements
-
-| Metric | Result |
-|---|---:|
-| Paused CPU average | 0.32% |
-| Idle CPU | 0.24–0.39% |
-| Warm window readiness | 272 ms |
-| Fresh-profile readiness | 271 ms |
-| Installer size | 534,512 bytes |
-
-**A note on performance:** The benchmarks above apply exclusively to v0.2.0. The addition of uBlock Origin Lite in v0.3.0 changes the application's runtime behaviour, so these numbers should not be interpreted as measurements of the current release.
-
-For the full methodology, test results, and limitations, see:
-
-- [v0.2.0 Certification Report](docs/CERTIFICATION_0.2.0.md)
-- [Performance Research](docs/PERFORMANCE_RESEARCH.md)
-
-## Installation
-
-### Requirements
-
-- Windows 10 or Windows 11 (64-bit).
-- Microsoft Edge WebView2 Evergreen Runtime.
-- A Spotify account (Free or Premium).
-
-### Getting started
-
-1. Download the latest installer from [GitHub Releases](https://github.com/new-Sinote/Rustify/releases/latest).
-2. Run `Rustify-0.3.0-x64-setup.exe`.
-3. Complete the installation. Administrator privileges are not required.
-4. Launch Rustify.
-5. Sign in using your Spotify account.
-
-uBlock Origin Lite is included and loaded automatically.
-
-### Windows SmartScreen
-
-Rustify is currently unsigned. Windows SmartScreen may display an unknown publisher warning.
-
-You can verify the installer against the SHA-256 checksum published with the release before running it.
-
-### Uninstallation
-
-Navigate to:
-
-`Settings → Apps → Installed apps → Rustify`
-
-The uninstaller will ask whether you want to remove your local application profile and settings.
-
-## How it works
-
-Rustify uses a native Rust application shell built around `wry`, `tao`, and Microsoft's WebView2 runtime.
-
-```mermaid
-flowchart TD
-    A["Rustify · Rust application"] --> B["Native Windows shell"]
-    A --> C["WebView2 environment"]
-    C --> D["Official Spotify Web Player"]
-    C --> E["uBlock Origin Lite"]
-    D --> F["Spotify playback and Widevine"]
-    B --> G["System tray and Windows integration"]
-    E --> H["Content filtering"]
+```text
+app/src/
+├── main.rs        entry point, fatal-error dialog
+├── app.rs         event loop, application wiring, close-to-tray decisions
+├── config.rs      constants, CLI/env options, allowlist, window state persistence
+├── logging.rs     rotating local log with relative timestamps
+├── memory.rs      testable WebView2 trim scheduler
+├── webview.rs     Spotify WebView2 creation, navigation policy, audio watcher
+├── window.rs      native decorated window, DWM styling, layout, state save
+├── tray.rs        tray icon and native menu
+├── platform.rs    single-instance mutex, DWM, message boxes, ShellExecute
+├── assets.rs      embedded PNG icon decoding
+└── extensions.rs  unpacked-extension loader (feature-gated)
 ```
 
-The application hosts Spotify's official web player rather than implementing its own playback engine.
+The Spotify WebView is the only web surface. It is created as a child of the
+native window and resized to the full client area on every resize and DPI
+change. The Windows caption is never modified, subclassed or hidden, so the
+buttons, hit-testing, snapping and accessibility all come from the OS.
 
-uBlock Origin Lite provides declarative content filtering through the WebView2 extension environment.
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A change log is in
+[docs/CHANGES.md](docs/CHANGES.md).
 
-Rustify does not proxy Spotify traffic, extract account credentials, or re-stream audio.
+## Requirements
 
-## Privacy and security
+- Windows 10 or Windows 11 (64-bit).
+- Microsoft Edge WebView2 Evergreen Runtime (usually already installed).
+- A Spotify account (Free or Premium) to sign in.
 
-Privacy is an important part of Rustify's design.
+## Building
 
-- **No telemetry:** Rustify does not add analytics or usage tracking.
-- **No credential extraction:** Login and authentication remain within Spotify's official web player.
-- **No proxy:** Rustify does not route Spotify traffic through external servers.
-- **No audio interception:** Playback remains within Spotify's official player.
-- **Local profile:** Application data is stored locally on your Windows machine.
+Prerequisites:
 
-### Security scanning
+- Rust stable with the MSVC target.
+- Visual Studio 2022 Build Tools with the C++ workload and Windows SDK.
+- NSIS 3+ only if you want to build the installer.
 
-Want to inspect the repository before installing?
-
-<a href="https://www.scanrepo.dev/scan/github/new-Sinote/Rustify"><img src="https://img.shields.io/badge/Scan_repository_with-ScanRepo-181717?style=for-the-badge&logo=github&logoColor=white" alt="Scan repository with ScanRepo"></a>
-
-[Open the Rustify ScanRepo report](https://www.scanrepo.dev/scan/github/new-Sinote/Rustify)
-
-Security scanning results are provided by ScanRepo and should be considered alongside your own review of the source code and release artifacts.
-
-## Frequently asked questions
-
-**Is Rustify an official Spotify application?**
-
-No. Rustify is an independent, unofficial application. It is not affiliated with, endorsed by, or supported by Spotify AB.
-
-**Does Rustify support Spotify Free?**
-
-Yes. Rustify uses the official Spotify Web Player and supports both Free and Premium accounts.
-
-**Does Rustify include an ad blocker?**
-
-Yes. Since v0.3.0, Rustify bundles the official uBlock Origin Lite extension. Its default filtering rulesets are enabled automatically.
-
-However, this does not guarantee that all advertisements, particularly Spotify audio advertisements, will be blocked.
-
-**Do I need to install uBlock Origin separately?**
-
-No. uBlock Origin Lite is bundled with Rustify and installed automatically.
-
-**Does uBlock Origin Lite have its settings interface?**
-
-Not currently. WebView2 does not expose the extension's standard popup or dashboard interface in Rustify.
-
-**Does Rustify collect my data?**
-
-Rustify itself does not implement telemetry, analytics, or usage tracking. Spotify still processes the information associated with your Spotify account and use of its service.
-
-**Will Rustify work on macOS or Linux?**
-
-No. Rustify currently targets Windows 10/11 x64.
-
-**Does Rustify support automatic updates?**
-
-No. Updates are currently distributed manually through GitHub Releases.
-
-**Can I use Spicetify with Rustify?**
-
-No. Spicetify modifies the installed Spotify desktop application, whereas Rustify hosts the Spotify Web Player.
-
-## Building from source
-
-### Prerequisites
-
-- Rust toolchain.
-- Windows 10/11 x64.
-- Microsoft WebView2 Evergreen Runtime.
-- NSIS 3 or later (for installer generation).
-
-### Build the application
+From a Developer Command Prompt (so `link.exe` is available):
 
 ```powershell
 cd app
 cargo build --release
 ```
 
-### Build with uBlock Origin Lite
+The executable is written to `app\target\release\rustify-reworked.exe`.
+
+Run the unit tests:
 
 ```powershell
-cargo build --release --features ublock
+cd app
+cargo test
 ```
 
-The extension payload is loaded from `extensions\ublock` alongside the executable, or from a directory specified using `--ublock-ext` or `RUSTIFY_UBLOCK_EXT`.
+Build with extension support (the packaged release uses this):
 
-### Build the benchmark configuration
+```powershell
+cargo build --release --features extensions
+# `ublock` is kept as a backwards-compatible alias
+```
+
+The unpacked extension is loaded from `extensions\ublock` next to the
+executable, from `--ext <folder>` or from `RUSTIFY_EXTENSIONS`; without any
+extension folder the app still runs and the log records `extension_skipped`
+or nothing at all.
+
+Build the benchmark/debug variant (CDP port, `--url`, `--profile`):
 
 ```powershell
 cargo build --release --features bench
 ```
 
-### Build the installer
+## Running and data location
 
-```powershell
-.\app\installer\build.ps1
-```
-
-The installer build script downloads and verifies the pinned uBlock Origin Lite payload, builds the application, and generates the Windows installer and SHA-256 checksums.
-
-For additional development information, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Repository structure
+By default the app stores its WebView2 profile and settings in:
 
 ```text
-Rustify/
+%LOCALAPPDATA%\Rustify Reworked\
+├── WebView2\              persistent Spotify session
+├── window.txt             window size/position
+└── rustify-reworked.log   rotating diagnostics log
+```
+
+Two environment variables are available for testing and portable setups:
+
+- `RUSTIFY_DATA_DIR` — override the data directory. Pointing this at an existing
+  Rustify profile preserves the Spotify session.
+- `RUSTIFY_START_URL` — open a specific HTTPS Spotify page at startup. Any
+  non-Spotify or non-HTTPS value is ignored.
+
+## Adding your own extensions
+
+The packaged release is built with extension support. WebView2 is Chromium, so
+unpacked **Manifest V3** extensions work. Put each extension in its own folder
+next to `rustify-reworked.exe`:
+
+```text
+Rustify Reworked\
+├── rustify-reworked.exe
+└── extensions\
+    ├── ublock\              bundled uBlock Origin Lite
+    └── my-extension\
+        └── manifest.json
+```
+
+Then restart the app. The log (`%LOCALAPPDATA%\Rustify Reworked\rustify-reworked.log`)
+shows `extension_found`, `extension_install_requested` and
+`extension_install_ok name=my-extension`.
+
+Other ways to load a folder:
+
+```powershell
+# one or more explicit folders
+rustify-reworked.exe --ext C:\extensions\my-extension
+
+# semicolon-separated list, usable from a shortcut or script
+$env:RUSTIFY_EXTENSIONS = "C:\ext1;D:\ext2"
+```
+
+Folders without `manifest.json` are skipped and logged. Extensions are
+registered in the WebView2 profile, so removing the folder (or the `--ext`
+flag) stops loading it on the next start. Manifest V2 extensions such as the
+full uBlock Origin are not supported by current WebView2 runtimes — use MV3
+builds (uBlock Origin Lite is bundled).
+
+## Memory behaviour
+
+The original policy is preserved and made testable:
+
+- trim 30 seconds after a page finishes loading;
+- trim 25 seconds after playback pauses;
+- trim 15 seconds after a quick pause/resume (track change);
+- trim every 120 seconds as a periodic floor;
+- switch to `Low` 300 ms after each `Normal` request.
+
+Removing the custom title bar WebView also removes a whole additional WebView2
+surface from the process tree.
+
+Measured on this machine (Windows 11, paused/home, full process tree):
+
+| Build | Working set total | Private commit total |
+|---|---:|---:|
+| Original Rustify 0.3.0 build | 125.2 MB | 644.0 MB |
+| Rustify Reworked 0.4.0 | see `PROGRESS.md` final results | see `PROGRESS.md` |
+
+These are local observations, not a controlled benchmark. WebView2 shares memory
+between processes, so private commit is not the same as physical RAM use.
+
+## Privacy and security
+
+- Spotify authentication and playback stay inside Spotify's official player.
+- No Rustify Reworked telemetry, analytics or remote logging.
+- No credential, cookie or token extraction.
+- Top-level navigation is limited to HTTPS Spotify hosts and Cloudflare
+  challenges; everything else is opened in the system browser.
+- New windows, downloads and browser permissions are denied.
+- Developer tools are disabled in release builds.
+
+## Repository layout
+
+```text
+.
 ├── app/
-│   ├── src/
-│   │   └── main.rs
-│   ├── installer/
-│   └── assets/
-├── bench/
-│   ├── wryhost/
-│   ├── tauri-shell/
-│   ├── measure/
-│   └── results/
+│   ├── src/                  application modules
+│   ├── assets/               icons
+│   ├── installer/            NSIS installer and uBOL payload script
+│   ├── Cargo.toml
+│   └── rustify.rc, rustify.exe.manifest
+├── bench/                    original measurement harness (research, unchanged)
 ├── docs/
-│   ├── CERTIFICATION_0.2.0.md
-│   ├── PERFORMANCE_RESEARCH.md
-│   ├── UBOL_INTEGRATION_RESEARCH.md
-│   └── releases/
-├── spike/
-├── LICENSE
-├── CONTRIBUTING.md
+│   ├── ARCHITECTURE.md       rework architecture
+│   ├── CHANGES.md            change log
+│   ├── ORIGINAL_README.md    original project README, preserved
+│   ├── ORIGINAL_LICENSE.txt  original MIT licence, preserved
+│   └── ...                   original research documents
+├── screenshots/              four real application screenshots
+├── spike/                    original feasibility spike
+├── LICENSE                   original MIT licence (unchanged)
+├── NOTICE.md                 provenance and third-party notices
+├── PROGRESS.md               development journal
 └── README.md
 ```
 
-## Contributing
+## Credits and licensing
 
-Contributions, suggestions, and bug reports are welcome.
+Rustify Reworked is a derivative of **Rustify** by the Rustify contributors:
 
-Before submitting changes, please read [CONTRIBUTING.md](CONTRIBUTING.md).
+- Original project: <https://github.com/new-Sinote/Rustify>
+- Original copyright: Copyright (c) 2026 Rustify contributors
+- Original licence: MIT
 
-Rustify aims to remain lightweight, transparent, privacy-conscious, and open source.
+The original application code and licence remain under the MIT licence. The
+rework does not claim the original work as wholly independent. Modularisation,
+the native-frame migration, diagnostics, tests and documentation are the
+rework's changes.
 
-## Licensing
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The original README and
+licence are preserved under `docs/ORIGINAL_README.md` and
+`docs/ORIGINAL_LICENSE.txt`.
 
-Rustify's original application code is licensed under the **MIT License**.
-
-The bundled uBlock Origin Lite extension is separately licensed under **GPL-3.0**. Its original licence and source information are included with the distribution.
-
-See [LICENSE](LICENSE) for Rustify's licence.
-
----
-
-<p align="center">
-  <strong>Built with Rust. Made for Windows. Powered by Spotify.</strong>
-</p>
-
-<p align="center">
-  <a href="https://github.com/new-Sinote/Rustify">GitHub Repository</a> ·
-  <a href="https://github.com/new-Sinote/Rustify/releases">Releases</a> ·
-  <a href="https://github.com/new-Sinote/Rustify/issues">Report an Issue</a> ·
-  <a href="https://www.scanrepo.dev/scan/github/new-Sinote/Rustify">Security Scan</a>
-</p>
+Spotify is a trademark of Spotify AB. Rustify Reworked is an unofficial project
+and is not affiliated with, endorsed by, or supported by Spotify AB. Playback,
+DRM and advertising are handled by Spotify's official web player.

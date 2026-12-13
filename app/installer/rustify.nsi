@@ -1,4 +1,4 @@
-; Rustify per-user installer.
+; Rustify Reworked per-user installer.
 ; Build from this directory: makensis rustify.nsi
 ; The output is written to ..\dist\.
 
@@ -10,34 +10,34 @@ SetCompressorDictSize 64
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 
-!define APP_NAME "Rustify"
-!define APP_VERSION "0.3.0"
-!define APP_PUBLISHER "Rustify contributors"
-!define APP_EXE "rustify.exe"
-!define APP_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Rustify"
-!define APP_DATA "$LOCALAPPDATA\Rustify"
+!define APP_NAME "Rustify Reworked"
+!define APP_VERSION "0.4.0"
+!define APP_PUBLISHER "Rustify Reworked contributors"
+!define APP_EXE "rustify-reworked.exe"
+!define APP_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Rustify Reworked"
+!define APP_DATA "$LOCALAPPDATA\Rustify Reworked"
 
 Name "${APP_NAME} ${APP_VERSION}"
 BrandingText "${APP_NAME}"
-OutFile "..\dist\${APP_NAME}-${APP_VERSION}-x64-setup.exe"
+OutFile "..\dist\Rustify-Reworked-${APP_VERSION}-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel user
 
-VIProductVersion "0.3.0.0"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${APP_NAME} installer"
-VIAddVersionKey "FileVersion" "0.3.0.0"
-VIAddVersionKey "LegalCopyright" "MIT (Rustify); GPL-3.0 (uBlock Origin Lite)"
+VIAddVersionKey "FileVersion" "0.4.0.0"
+VIAddVersionKey "LegalCopyright" "MIT (Rustify Reworked); original Rustify contributors"
 
 !define MUI_ICON "..\assets\rustify.ico"
 !define MUI_UNICON "..\assets\rustify.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Launch Rustify"
-!define MUI_FINISHPAGE_LINK "Rustify on GitHub"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch Rustify Reworked"
+!define MUI_FINISHPAGE_LINK "Original Rustify project on GitHub"
 !define MUI_FINISHPAGE_LINK_LOCATION "https://github.com/new-Sinote/Rustify"
 
 !insertmacro MUI_PAGE_WELCOME
@@ -52,7 +52,7 @@ VIAddVersionKey "LegalCopyright" "MIT (Rustify); GPL-3.0 (uBlock Origin Lite)"
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Rustify" SecMain
+Section "Rustify Reworked" SecMain
   SetShellVarContext current
   SetOutPath "$INSTDIR"
 
@@ -61,12 +61,13 @@ Section "Rustify" SecMain
   ClearErrors
   Delete "$INSTDIR\${APP_EXE}"
   IfErrors 0 install
-  MessageBox MB_OK|MB_ICONSTOP "Rustify is still running. Quit it from the tray menu, then run this installer again."
+  MessageBox MB_OK|MB_ICONSTOP "Rustify Reworked is still running. Quit it from the tray menu, then run this installer again."
   Abort
 
   install:
   File "..\target\release\${APP_EXE}"
   File "/oname=LICENSE.txt" "..\..\LICENSE"
+  File "/oname=NOTICE.txt" "..\..\NOTICE.md"
 
   SetOutPath "$INSTDIR\extensions\ublock"
   File /r "ublock-payload\*.*"
@@ -108,6 +109,7 @@ Section "Uninstall"
 
   Delete "$INSTDIR\${APP_EXE}"
   Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\NOTICE.txt"
   Delete "$INSTDIR\UBOL_LICENSE.txt"
   Delete "$INSTDIR\UBOL_SOURCE.txt"
   RMDir /r "$INSTDIR\extensions"
@@ -116,7 +118,7 @@ Section "Uninstall"
 
   IfSilent keep_data
   MessageBox MB_YESNO|MB_ICONQUESTION \
-    "Also remove your Rustify browser profile and settings?$\r$\n$\r$\nThis signs you out of Spotify and deletes the local WebView2 data in:$\r$\n${APP_DATA}" \
+    "Also remove your Rustify Reworked browser profile and settings?$\r$\n$\r$\nThis signs you out of Spotify and deletes the local WebView2 data in:$\r$\n${APP_DATA}" \
     IDNO keep_data
   RMDir /r "${APP_DATA}"
 

@@ -31,6 +31,10 @@ spike/shots/
 bench/chrome-window.png
 bench/*.png
 
+# Local review captures contain the signed-in Spotify account; keep them out of
+# the public repository. They remain on disk for the local report.
+screenshots/
+
 # Editor and OS noise
 .vscode/
 .idea/
