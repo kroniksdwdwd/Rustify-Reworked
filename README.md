@@ -273,6 +273,25 @@ between processes, so private commit is not the same as physical RAM use.
 - New windows, downloads and browser permissions are denied.
 - Developer tools are disabled in release builds.
 
+### Third-party scanners
+
+Heuristic scanners such as ScanRepo may rate this fork "suspicious". Those are
+pattern findings, not malware detections, and they are easy to verify:
+
+- `extension-manager` calls `std::process::Command` to start
+  `rustify-reworked.exe --extension-page <folder>`. That is how the manager
+  opens an extension's settings page: one fixed executable next to it and one
+  folder name, never a shell command string.
+- `app/installer/*.ps1` and the inherited `bench/*.ps1` files are build and
+  measurement scripts. They are not part of the installed program and never run
+  from the app.
+- There is no runtime downloader, no obfuscation and no telemetry; the shipped
+  binary is built from this source with `cargo build --release`.
+
+Release binaries are not code-signed, so Windows SmartScreen may warn on first
+run as well. Compare the SHA-256 of a download against `SHA256SUMS.txt` from the
+release, or build the executable yourself.
+
 ## Repository layout
 
 ```text
