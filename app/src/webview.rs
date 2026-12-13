@@ -100,6 +100,8 @@ pub fn build(
 
     let navigation_proxy = proxy.clone();
     let load_proxy = proxy.clone();
+    #[cfg(feature = "extensions")]
+    let install_proxy = proxy.clone();
     let popup_proxy = proxy;
 
     #[allow(unused_mut)]
@@ -121,6 +123,13 @@ pub fn build(
                 }
             };
             if parsed.scheme() == "https" && is_allowed_host(parsed.host_str()) {
+                return true;
+            }
+            // Extension settings pages (`chrome-extension://<id>/...`) are the
+            // only way to reach an extension's own UI in WebView2, because the
+            // control has no toolbar or extension manager.
+            if parsed.scheme() == "chrome-extension" {
+                logging::log(format!("extension_page_open url={target}"));
                 return true;
             }
             let host = parsed.host_str().unwrap_or("unknown");
@@ -185,7 +194,7 @@ pub fn build(
 
     #[cfg(feature = "extensions")]
     if !extensions.is_empty() {
-        if let Err(error) = crate::extensions::install(&webview, &extensions) {
+        if let Err(error) = crate::extensions::install(&webview, &extensions, install_proxy) {
             logging::log(format!("extension_install_error={error:#}"));
         }
     }

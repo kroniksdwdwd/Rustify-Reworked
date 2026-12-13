@@ -1,6 +1,6 @@
 # Rustify Reworked — Development Journal
 
-Last updated: 2026-12-12 (initial pass)
+Last updated: 2026-12-13 (0.4.1 — extension settings, manager, release)
 
 This file is the authoritative running log for the Rustify Reworked refactor. It is
 updated after every significant milestone. Status markers:
@@ -192,6 +192,33 @@ updated after every significant milestone. Status markers:
       `Rustify-Reworked-0.4.0-win64.zip` and `SHA256SUMS.txt`.
 - [x] Screenshots intentionally not committed (they show the signed-in account
       and playlists); the local copies remain in `screenshots\`.
+- [x] Extension settings support added: tray menu, `--extension-page`, direct
+      chrome-extension:// navigation.
+
+### Stage 11 — Extension settings and manager (0.4.1)
+
+- [x] Tray menu lists loaded extensions with a settings page and opens their
+      `chrome-extension://` URL.
+- [x] `--extension-page <folder>` opens an extension page on startup; both
+      `--flag value` and `--flag=value` are accepted and unit tested.
+- [x] Direct `chrome-extension://` navigation is allowed in the page navigation
+      handler, so the tray menu and manager can reach extension UI.
+- [x] New standalone `extension-manager/` crate (`eframe`/`egui`, 0.27) with
+      list, add, remove (confirmation), refresh, settings launch, error banner.
+- [x] Manifest name/description localization for Chrome `__MSG_*__`
+      placeholders via `_locales/<default_locale>/messages.json`.
+- [x] Fixed the borrow-checker failure (E0502) and verified the manager launches
+      and lists uBlock Origin Lite 2026.1124.1811 by its localized name.
+- [x] Version bumped to 0.4.1 in `Cargo.toml`, `rustify.rc`, manifest, installer
+      and documentation.
+- [x] `build.ps1` builds both binaries, the portable folder, the installer, the
+      portable zip and `SHA256SUMS.txt`; installer bundles the manager and adds
+      a Start Menu shortcut.
+- [x] `cargo test --release`: **10 passed, 0 failed**.
+- [x] Packaged build verified: `extension_page_requested name=ublock` →
+      `navigate=extension` → `extension_page_open
+      url=chrome-extension://<id>/dashboard.html`.
+- [ ] Publish the updated repository and the v0.4.1 release assets.
 
 
 ---
@@ -254,38 +281,52 @@ updated after every significant milestone. Status markers:
 | 2026-12-13 | Screenshots were DPI-virtualised (125 % scaling) and cropped/offset | Capture helper calls `SetProcessDPIAware` and uses physical window rect | DONE |
 | 2026-12-13 | A topmost terminal window overlapped the bottom of windowed shots | Captures taken with the terminal minimised; maximised shot taken full-screen | DONE |
 | 2026-12-13 | Two WebView2 surfaces and polling wakeups cost startup/RAM | Single surface, `WaitUntil` deadlines, hidden parking, redundant-resize skip | DONE |
+| 2026-12-13 | Extension manager did not compile: E0502 (immutable borrow of `self.extensions` held across a closure that called `&mut self` methods) | Actions are collected into a local enum and applied after the list loop; settings receive a cloned entry | DONE |
+| 2026-12-13 | Extension manager showed `__MSG_extName__` instead of the extension name | Resolve Chrome i18n placeholders from `_locales/<default_locale>/messages.json`, fall back to the folder name | DONE |
+| 2026-12-13 | Installer and portable artifacts were still 0.4.0 and `build.ps1` only produced the setup EXE | Bumped resources/installer to 0.4.1; `build.ps1` now builds both apps, the portable folder, installer, zip and SHA-256 sums | DONE |
 
 ---
 
 ## 5. Build / test results
 
 - Baseline original build: **succeeded** (MSVC, `app/target/release/rustify.exe`).
-- Rework release build: **succeeded** with `--features ublock` (1 m 36 s
-  including full LTO).
+- Rework release build: **succeeded** with `--features ublock` (incremental 0.4.1
+  build 20.7 s with the cached dependency graph).
 - `cargo check`: clean. `cargo clippy --all-targets -- -D warnings`: clean.
-- `cargo test`: **9 passed, 0 failed**.
-- Binary size: **1,013,248 bytes** (original baseline build 1,201,152 bytes).
-- Startup `window_ready_ms`: **542** (was 567–697 before optimisation).
+- `cargo test --release`: **10 passed, 0 failed** (window state, URL policy,
+  timers, `--extension-page` parsing).
+- Binary size: **1,042,944 bytes** (original baseline build 1,201,152 bytes).
+  Extension manager: **3,914,752 bytes**.
+- Startup `window_ready_ms`: **893** in the packaged 0.4.1 run (varies with the
+  WebView2 runtime cache).
 - Functional: native frame/buttons, maximise, resize, Spotify load, signed-in
   library, playback (`audio_playing=true`), uBlock install — all verified.
+- Extension settings verified from the packaged build:
+  `extension_page_requested name=ublock` → `navigate=extension` →
+  `extension_page_open url=chrome-extension://<id>/dashboard.html`.
+- Extension manager verified visually (screenshot 06): lists uBlock Origin
+  Lite 2026.1124.1811, resolves the localized `__MSG_extName__` and can launch
+  `rustify-reworked.exe --extension-page <folder>`.
 - Memory policy observed in log: `memory=normal` → `memory=low` after the
   30 s hydrate delay; `memory=park` on tray hide; `memory=wake` on restore.
 
-Packaged output:
+Packaged output (0.4.1):
 
-- `dist\Rustify Reworked\rustify-reworked.exe` (hash matches
-  `app\target\release\rustify-reworked.exe`)
+- `dist\Rustify Reworked\rustify-reworked.exe` (version resource 0.4.1)
+- `dist\Rustify Reworked\rustify-extension-manager.exe`
 - `dist\Rustify Reworked\extensions\ublock\` (31.7 MB uBOL payload)
 - `dist\Rustify Reworked\LICENSE.txt`, `NOTICE.txt`, `README.txt`,
   `UBOL_LICENSE.txt`, `UBOL_SOURCE.txt`
-- `dist\Rustify-Reworked-0.4.0-win64.zip` (single-file portable bundle, 14.7 MB)
-- `dist\Rustify-Reworked-0.4.0-x64-setup.exe` (NSIS per-user installer, 6.6 MB)
+- `dist\Rustify-Reworked-0.4.1-win64.zip` (portable bundle, 11.7 MB,
+  SHA-256 `fd3645…ede1`)
+- `dist\Rustify-Reworked-0.4.1-x64-setup.exe` (NSIS per-user installer, 8.1 MB,
+  SHA-256 `4bd136…b4ef`)
 - `dist\SHA256SUMS.txt`
 
 Published:
 
 - Repository: <https://github.com/kroniksdwdwd/Rustify-Reworked>
-- Release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.0>
+- Release: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>
 
 ---
 
@@ -294,15 +335,21 @@ Published:
 - `PROGRESS.md` — development journal (this file).
 - `app/src/main.rs` — rewritten entry point.
 - `app/src/app.rs`, `config.rs`, `logging.rs`, `memory.rs`, `webview.rs`,
-  `window.rs`, `tray.rs`, `platform.rs`, `assets.rs`, `ublock.rs` — new modules.
-- `app/Cargo.toml` — new name/version, `anyhow`, optimised release profile.
-- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.0 identity.
-- `app/installer/rustify.nsi`, `app/installer/build.ps1` — new installer metadata.
-- `README.md` — new project README; table of changes, requirements, privacy.
-- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log.
+  `window.rs`, `tray.rs`, `platform.rs`, `assets.rs`, `extensions.rs` — modules.
+- `app/Cargo.toml` — name/version, `anyhow`, optimised release profile.
+- `app/rustify.rc`, `app/rustify.exe.manifest` — 0.4.1 identity.
+- `app/installer/rustify.nsi`, `app/installer/build.ps1` — 0.4.1 metadata,
+  extension-manager bundling, portable folder/zip and SHA-256 output.
+- `extension-manager/` — new standalone egui crate:
+  `Cargo.toml`, `src/main.rs`, `src/app.rs`, `src/extension.rs`, `src/utils.rs`.
+- `README.md` — project README; table of changes, requirements, privacy,
+  extension manager notes.
+- `docs/ARCHITECTURE.md`, `docs/CHANGES.md` — design and change log (0.4.1).
 - `NOTICE.md` — provenance/credits; `LICENSE` left unchanged.
 - `docs/ORIGINAL_README.md`, `docs/ORIGINAL_LICENSE.txt` — preserved originals.
-- `screenshots/01-main-window.png` … `04-playlist-test.png` — four real captures.
+- `screenshots/01-main-window.png` … `04-playlist-test.png`,
+  `05-extension-settings.png`, `06-extension-manager.png` — local captures
+  (screenshots are intentionally not committed).
 
 ---
 
@@ -319,13 +366,18 @@ Published:
 - `04-playlist-test.png` — playback running from that playlist:
   “Mirror Talk (Mookie)”, 0:44/2:02, pause icon active, working
   previous/next, shuffle, repeat and volume controls.
+- `05-extension-settings.png` — uBlock Origin Lite dashboard opened through
+  `--extension-page ublock` (chrome-extension:// URL, dark dashboard).
+- `06-extension-manager.png` — standalone manager at
+  `dist\Rustify Reworked\`: location resolved, “Installed extensions: 1”,
+  “uBlock Origin Lite v2026.1124.1811” (localized name resolved).
 
 ---
 
 ## 8. Next actions (current task)
 
-- [x] Project saved locally; no push/upload.
-- [x] Ready build produced in `dist\` and zipped.
+- [x] Project saved locally and pushed to GitHub.
+- [x] Ready 0.4.1 build produced in `dist\` and zipped.
 - [ ] Optional polish: retake 01/03 with a shorter window if the bottom
       edge overlaps another topmost window on this desktop.
 

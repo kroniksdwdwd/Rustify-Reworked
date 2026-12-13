@@ -1,4 +1,6 @@
 use anyhow::{Context, Result};
+#[cfg(feature = "extensions")]
+use muda::Submenu;
 use muda::{Menu, MenuEvent, MenuItem, PredefinedMenuItem};
 use tao::event_loop::EventLoopProxy;
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -16,6 +18,51 @@ pub fn setup(proxy: EventLoopProxy<UserEvent>) -> Result<TrayIcon> {
     let quit = MenuItem::with_id("quit", "Quit", true, None);
     let separator_one = PredefinedMenuItem::separator();
     let separator_two = PredefinedMenuItem::separator();
+
+    #[cfg(feature = "extensions")]
+    let extensions_menu = Submenu::new("Extensions", true);
+    #[cfg(feature = "extensions")]
+    let extension_names = crate::extensions::names();
+    #[cfg(feature = "extensions")]
+    {
+        if extension_names.is_empty() {
+            extensions_menu.append(&MenuItem::with_id(
+                "ext:none",
+                "No extensions loaded",
+                false,
+                None,
+            ))?;
+        }
+        for (index, name) in extension_names.iter().enumerate() {
+            extensions_menu.append(&MenuItem::with_id(
+                format!("ext:{index}"),
+                format!("{name} settings…"),
+                true,
+                None,
+            ))?;
+        }
+    }
+
+    #[cfg(feature = "extensions")]
+    let home = MenuItem::with_id("home", "Back to Spotify", true, None);
+    #[cfg(feature = "extensions")]
+    let separator_three = PredefinedMenuItem::separator();
+
+    #[cfg(feature = "extensions")]
+    let menu = Menu::with_items(&[
+        &show,
+        &hide,
+        &reload,
+        &home,
+        &separator_three,
+        &extensions_menu,
+        &separator_one,
+        &data,
+        &about,
+        &separator_two,
+        &quit,
+    ])?;
+    #[cfg(not(feature = "extensions"))]
     let menu = Menu::with_items(&[
         &show,
         &hide,
@@ -46,14 +93,28 @@ pub fn setup(proxy: EventLoopProxy<UserEvent>) -> Result<TrayIcon> {
     }));
 
     let menu_proxy = proxy;
+    #[cfg(feature = "extensions")]
+    let menu_extensions = extension_names;
     MenuEvent::set_event_handler(Some(move |event: MenuEvent| {
-        let mapped = match event.id().as_ref() {
+        let id = event.id().as_ref().to_string();
+        #[cfg(feature = "extensions")]
+        if let Some(index) = id
+            .strip_prefix("ext:")
+            .and_then(|value| value.parse::<usize>().ok())
+        {
+            if let Some(name) = menu_extensions.get(index) {
+                let _ = menu_proxy.send_event(UserEvent::ExtensionPage(name.clone()));
+            }
+            return;
+        }
+        let mapped = match id.as_str() {
             "show" => Some(UserEvent::Show),
             "hide" => Some(UserEvent::Hide),
             "reload" => Some(UserEvent::Reload),
             "data" => Some(UserEvent::OpenDataFolder),
             "about" => Some(UserEvent::About),
             "quit" => Some(UserEvent::Quit),
+            "home" => Some(UserEvent::BackToSpotify),
             _ => None,
         };
         if let Some(event) = mapped {

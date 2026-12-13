@@ -1,8 +1,41 @@
 # Change log — Rustify Reworked
 
+## 0.4.1 — 2026-12-13
+
+### Extensions
+
+- Extension settings pages can be opened from the tray menu, with
+  `--extension-page <folder>`, or by navigating directly to a loaded
+  extension's `chrome-extension://<id>/...` URL.
+- New standalone **Rustify Extension Manager** (`extension-manager/`, egui):
+  lists installed extensions, adds an unpacked folder (requires
+  `manifest.json`), removes an extension after confirmation, resolves Chrome
+  `__MSG_*__` names/descriptions from `_locales`, and opens settings through
+  `rustify-reworked.exe --extension-page <folder>`.
+- Installer and portable bundle ship `rustify-extension-manager.exe` next to
+  the main executable; the installer adds a Start Menu shortcut when present.
+- uBlock Origin Lite remains bundled under `extensions\ublock`; its localized
+  name (`uBlock Origin Lite`) is shown instead of the raw `__MSG_extName__`.
+
+### Packaging and versioning
+
+- Version bumped to 0.4.1 in Cargo metadata, Windows resource, manifest and
+  installer.
+- `build.ps1` now builds the extension manager, produces the portable folder,
+  creates both release archives and writes SHA-256 sums for them.
+- Installer output moved to the repository-level `dist\` consistently.
+
+### Verification
+
+- `cargo test --release`: 10 passed, 0 failed.
+- Packaged build: `--extension-page ublock` navigates to
+  `chrome-extension://<id>/dashboard.html` and logs `extension_page_open`.
+- Extension Manager: lists uBlock Origin Lite 2026.1124.1811, resolves its
+  localized name and launches the main app for settings.
+
 ## 0.4.0 — 2026-12-13
 
-Rework of Rustify 0.3.0. Local modification; not published to GitHub.
+Rework of Rustify 0.3.0. First public release of Rustify Reworked.
 
 ### Window and platform
 

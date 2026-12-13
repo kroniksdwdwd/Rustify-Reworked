@@ -18,6 +18,11 @@ pub enum UserEvent {
     OpenDataFolder,
     PageFinished,
     AudioChanged(bool),
+    BackToSpotify,
+    #[cfg(feature = "extensions")]
+    ExtensionPage(String),
+    #[cfg(feature = "extensions")]
+    ExtensionReady(String),
 }
 
 pub fn run() -> Result<()> {
@@ -41,6 +46,9 @@ pub fn run() -> Result<()> {
         options.pause_debounce.as_secs(),
         options.post_gap_delay.as_secs()
     ));
+    if let Some(page) = &options.extension_page {
+        logging::log(format!("extension_page_requested name={page}"));
+    }
 
     if !platform::acquire_single_instance() {
         logging::log("another instance is already running");
@@ -92,6 +100,9 @@ pub fn run() -> Result<()> {
     };
 
     let data_dir = options.data_dir.clone();
+    let start_url = options.start_url.clone();
+    #[cfg(feature = "extensions")]
+    let mut pending_page = options.extension_page.clone();
     let mut policy = if options.no_trim {
         logging::log("memory policy disabled by --no-trim");
         None
@@ -170,6 +181,35 @@ pub fn run() -> Result<()> {
             }
             Event::UserEvent(UserEvent::OpenDataFolder) => {
                 platform::open_path(&data_dir);
+            }
+            Event::UserEvent(UserEvent::BackToSpotify) => {
+                let _ = webview.load_url(&start_url);
+                logging::log("navigate=spotify");
+            }
+            #[cfg(feature = "extensions")]
+            Event::UserEvent(UserEvent::ExtensionPage(folder)) => {
+                if let Some(url) = crate::extensions::settings_url(&folder) {
+                    let _ = webview.load_url(&url);
+                    logging::log(format!("navigate=extension name={folder} url={url}"));
+                } else {
+                    // The extension finished registering before the click, or
+                    // has no settings page of its own.
+                    pending_page = Some(folder.clone());
+                    logging::log(format!("extension_page_pending name={folder}"));
+                }
+            }
+            #[cfg(feature = "extensions")]
+            Event::UserEvent(UserEvent::ExtensionReady(folder)) => {
+                if pending_page
+                    .as_deref()
+                    .is_some_and(|pending| pending.eq_ignore_ascii_case(&folder))
+                {
+                    if let Some(url) = crate::extensions::settings_url(&folder) {
+                        pending_page = None;
+                        let _ = webview.load_url(&url);
+                        logging::log(format!("navigate=extension name={folder} url={url}"));
+                    }
+                }
             }
             Event::UserEvent(UserEvent::PageFinished) => {
                 if let Some(policy) = policy.as_mut() {

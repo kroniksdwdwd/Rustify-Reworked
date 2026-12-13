@@ -11,7 +11,9 @@ SetCompressorDictSize 64
 !include "FileFunc.nsh"
 
 !define APP_NAME "Rustify Reworked"
-!define APP_VERSION "0.4.0"
+!ifndef APP_VERSION
+!define APP_VERSION "0.4.1"
+!endif
 !define APP_PUBLISHER "Rustify Reworked contributors"
 !define APP_EXE "rustify-reworked.exe"
 !define APP_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Rustify Reworked"
@@ -19,17 +21,17 @@ SetCompressorDictSize 64
 
 Name "${APP_NAME} ${APP_VERSION}"
 BrandingText "${APP_NAME}"
-OutFile "..\dist\Rustify-Reworked-${APP_VERSION}-x64-setup.exe"
+OutFile "..\..\dist\Rustify-Reworked-${APP_VERSION}-x64-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\${APP_NAME}"
 InstallDirRegKey HKCU "Software\${APP_NAME}" "InstallDir"
 RequestExecutionLevel user
 
-VIProductVersion "0.4.0.0"
+VIProductVersion "0.4.1.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
 VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey "FileDescription" "${APP_NAME} installer"
-VIAddVersionKey "FileVersion" "0.4.0.0"
+VIAddVersionKey "FileVersion" "0.4.1.0"
 VIAddVersionKey "LegalCopyright" "MIT (Rustify Reworked); original Rustify contributors"
 
 !define MUI_ICON "..\assets\rustify.ico"
@@ -66,6 +68,7 @@ Section "Rustify Reworked" SecMain
 
   install:
   File "..\target\release\${APP_EXE}"
+  File /nonfatal "..\..\extension-manager\target\release\rustify-extension-manager.exe"
   File "/oname=LICENSE.txt" "..\..\LICENSE"
   File "/oname=NOTICE.txt" "..\..\NOTICE.md"
 
@@ -80,6 +83,9 @@ Section "Rustify Reworked" SecMain
   CreateDirectory "$SMPROGRAMS\${APP_NAME}"
   CreateShortCut "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
   CreateShortCut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  IfFileExists "$INSTDIR\rustify-extension-manager.exe" 0 no_manager_shortcut
+  CreateShortCut "$SMPROGRAMS\${APP_NAME}\Extension Manager.lnk" "$INSTDIR\rustify-extension-manager.exe"
+  no_manager_shortcut:
 
   WriteRegStr HKCU "Software\${APP_NAME}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${APP_KEY}" "DisplayName" "${APP_NAME}"
@@ -102,12 +108,14 @@ Section "Uninstall"
 
   Delete "$DESKTOP\${APP_NAME}.lnk"
   Delete "$SMPROGRAMS\${APP_NAME}\${APP_NAME}.lnk"
+  Delete "$SMPROGRAMS\${APP_NAME}\Extension Manager.lnk"
   RMDir "$SMPROGRAMS\${APP_NAME}"
 
   DeleteRegKey HKCU "${APP_KEY}"
   DeleteRegKey HKCU "Software\${APP_NAME}"
 
   Delete "$INSTDIR\${APP_EXE}"
+  Delete "$INSTDIR\rustify-extension-manager.exe"
   Delete "$INSTDIR\LICENSE.txt"
   Delete "$INSTDIR\NOTICE.txt"
   Delete "$INSTDIR\UBOL_LICENSE.txt"

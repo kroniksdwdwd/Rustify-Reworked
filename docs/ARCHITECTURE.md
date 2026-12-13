@@ -1,6 +1,6 @@
 # Architecture — Rustify Reworked
 
-This document describes the 0.4.0 rework. It is derived from the original
+This document describes the 0.4.1 rework. It is derived from the original
 Rustify design; see `docs/ORIGINAL_README.md` for the original project.
 
 ## Goals
@@ -44,7 +44,25 @@ browser arguments are gone.
 | `tray.rs` | Tray icon and menu; maps menu ids to `UserEvent`s. |
 | `platform.rs` | Named mutex single-instance guard, DWM calls, message boxes, `ShellExecuteW` external links, About text. |
 | `assets.rs` | Decodes the embedded RGBA PNG once for the window and tray icons. |
-| `extensions.rs` | Feature-gated loader: discovers unpacked MV3 extensions from `extensions\`, `--ext` and `RUSTIFY_EXTENSIONS`, registers each with the WebView2 profile. |
+| `extensions.rs` | Feature-gated loader: discovers unpacked MV3 extensions from `extensions\`, `--ext` and `RUSTIFY_EXTENSIONS`, registers each with the WebView2 profile, and resolves a `chrome-extension://` URL for its settings page. |
+
+## Extension settings and manager
+
+WebView2 has no toolbar or built-in extension manager, so extension UI is
+reached through `chrome-extension://<id>/<page>` navigation. For each loaded
+extension the app remembers its options page (`options_ui`, `options_page` or
+the action popup) and can open it:
+
+- from the tray menu (one entry per extension with a settings page);
+- with `--extension-page <folder>` on the command line;
+- by navigating directly to a `chrome-extension://` URL.
+
+`extension-manager/` is a separate `eframe`/`egui` binary shipped next to the
+main executable. It scans `extensions\`, reads each `manifest.json`, resolves
+Chrome i18n placeholders (`__MSG_extName__`) from `_locales`, copies new
+extension folders in, deletes them after confirmation, and starts the main app
+with `--extension-page` for settings. The main app keeps its own navigation
+policy; the manager only edits folders on disk.
 
 ## Startup sequence
 
@@ -89,6 +107,8 @@ fails, Close exits normally.
   one-way (`tao`/tray → app); page JavaScript cannot call native code.
 - Top-level navigation: HTTPS + `open.spotify.com`, `accounts.spotify.com`,
   `www.spotify.com`, `spotify.com`, `challenges.cloudflare.com`.
+- `chrome-extension://` navigation is accepted for loaded extension pages so
+  the user can reach extension settings; the app does not inject a bridge.
 - All other HTTP(S) URLs open in the system browser; non-HTTP schemes are
   dropped.
 - New-window requests, downloads and permission prompts are denied.

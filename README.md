@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify_Reworked-v0.4.0-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify Reworked"></a>
+  <a href="https://github.com/kroniksdwdwd/Rustify-Reworked/releases/latest"><img src="https://img.shields.io/badge/Download_Rustify_Reworked-v0.4.1-1ed760?style=for-the-badge&logo=windows&logoColor=white" alt="Download Rustify Reworked"></a>
   <a href="https://www.scanrepo.dev/scan/github/kroniksdwdwd/Rustify-Reworked"><img src="https://img.shields.io/badge/Scan_with-ScanRepo-181717?style=for-the-badge&logo=github&logoColor=white" alt="Scan Rustify Reworked with ScanRepo"></a>
 </p>
 
@@ -46,7 +46,8 @@ It is not an official Spotify client and is not affiliated with Spotify AB.
 | Code layout | Single ~1,236-line `main.rs` | Modules for app lifecycle, config, logging, memory policy, webview, window, tray, platform, assets |
 | Startup | Two WebView2 child surfaces initialised | One WebView2 surface |
 | Spotify UI | Injected CSS hid the nav upgrade button and Install App link | Narrow upsell filter (nav button, download link, Premium dialog) + uBlock Origin Lite; playback, DRM and audio ads untouched |
-| Identity | Rustify 0.3.0 | Rustify Reworked 0.4.0, new metadata, README, notices |
+| Version | Rustify 0.3.0 | Rustify Reworked 0.4.1 |
+| Identity | Original Rustify metadata | New name, executable, version resource, README, notices |
 | Error handling | `Box<dyn Error>` + ad-hoc logging | `anyhow` contexts, graceful fallbacks, logged failures |
 | Tests | None | Unit tests for window-state parsing, URL policy and memory-trim scheduling |
 
@@ -70,7 +71,11 @@ The original MIT licence and copyright notice are preserved. See
   **Install/Download app** link and the **Premium offer dialog**
   (“Бери музыку с собой” / 3 months for $0).
 - Loads your own unpacked Chromium extensions from `extensions\` next to the
-  executable, `--ext <folder>` or `RUSTIFY_EXTENSIONS` (release build).
+  executable, `--ext <folder>` or `RUSTIFY_EXTENSIONS` (release build). Built-in
+  tray menu to open extension settings pages directly.
+- Standalone **Extension Manager** (`rustify-extension-manager.exe`, shipped
+  next to the app) to list, add, remove and open settings for extensions
+  without editing folders by hand.
 - uBlock Origin Lite is bundled under `extensions\ublock`; the same loader also
   accepts your own MV3 extensions (see below).
 
@@ -98,6 +103,12 @@ buttons, hit-testing, snapping and accessibility all come from the OS.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). A change log is in
 [docs/CHANGES.md](docs/CHANGES.md).
+
+The optional `extension-manager/` crate is a small `egui` desktop tool shipped
+next to the main executable. It scans `extensions\`, copies new extension
+folders in, removes them after confirmation, resolves Chrome `__MSG_*__`
+localisation strings and launches `rustify-reworked.exe --extension-page
+<folder>` to open an extension's settings page.
 
 ## Requirements
 
@@ -140,6 +151,17 @@ The unpacked extension is loaded from `extensions\ublock` next to the
 executable, from `--ext <folder>` or from `RUSTIFY_EXTENSIONS`; without any
 extension folder the app still runs and the log records `extension_skipped`
 or nothing at all.
+
+Build the standalone extension manager:
+
+```powershell
+cd extension-manager
+cargo build --release
+```
+
+The executable is written to
+`extension-manager\target\release\rustify-extension-manager.exe`. Put it next
+to `rustify-reworked.exe` so it can find `extensions\` and launch the app.
 
 Build the benchmark/debug variant (CDP port, `--url`, `--profile`):
 
@@ -218,7 +240,7 @@ Measured on this machine (Windows 11, paused/home, full process tree):
 | Build | Working set total | Private commit total |
 |---|---:|---:|
 | Original Rustify 0.3.0 build | 125.2 MB | 644.0 MB |
-| Rustify Reworked 0.4.0 | see `PROGRESS.md` final results | see `PROGRESS.md` |
+| Rustify Reworked 0.4.1 | see `PROGRESS.md` final results | see `PROGRESS.md` |
 
 These are local observations, not a controlled benchmark. WebView2 shares memory
 between processes, so private commit is not the same as physical RAM use.
@@ -243,6 +265,7 @@ between processes, so private commit is not the same as physical RAM use.
 │   ├── installer/            NSIS installer and uBOL payload script
 │   ├── Cargo.toml
 │   └── rustify.rc, rustify.exe.manifest
+├── extension-manager/        standalone egui extension manager
 ├── bench/                    original measurement harness (research, unchanged)
 ├── docs/
 │   ├── ARCHITECTURE.md       rework architecture

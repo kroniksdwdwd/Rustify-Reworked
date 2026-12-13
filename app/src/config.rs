@@ -42,6 +42,9 @@ pub struct Options {
     pub trim_interval: Duration,
     pub pause_debounce: Duration,
     pub post_gap_delay: Duration,
+    /// Extension folder whose settings page should be opened on start-up
+    /// (`--extension-page <folder>`).
+    pub extension_page: Option<String>,
 }
 
 impl Options {
@@ -76,8 +79,29 @@ impl Options {
             trim_interval: seconds_arg(&args, "--trim-sec", TRIM_INTERVAL),
             pause_debounce: seconds_arg(&args, "--pause-sec", PAUSE_DEBOUNCE),
             post_gap_delay: seconds_arg(&args, "--gap-sec", POST_GAP_DELAY),
+            extension_page: value_arg(&args, "--extension-page"),
         }
     }
+}
+
+/// Reads `--flag value` or `--flag=value` from the real command line. Unlike
+/// [`bench_arg`] this works in shipping builds.
+fn value_arg(args: &[String], name: &str) -> Option<String> {
+    let inline = args
+        .iter()
+        .find_map(|arg| {
+            arg.strip_prefix(name)
+                .and_then(|rest| rest.strip_prefix('='))
+        })
+        .map(str::to_owned);
+    if inline.is_some() {
+        return inline;
+    }
+    args.iter()
+        .position(|arg| arg == name)
+        .and_then(|index| args.get(index + 1))
+        .cloned()
+        .filter(|value| !value.is_empty())
 }
 
 fn bench_arg(args: &[String], name: &str) -> Option<String> {
@@ -240,6 +264,29 @@ mod tests {
         assert!(is_allowed_host(Some("accounts.spotify.com")));
         assert!(!is_allowed_host(Some("evil-spotify.com")));
         assert!(!is_allowed_host(None));
+    }
+
+    #[test]
+    fn extension_page_flag_accepts_both_forms() {
+        let split = vec![
+            "rustify-reworked.exe".to_string(),
+            "--extension-page".to_string(),
+            "ublock".to_string(),
+        ];
+        assert_eq!(
+            value_arg(&split, "--extension-page").as_deref(),
+            Some("ublock")
+        );
+
+        let inline = vec![
+            "rustify-reworked.exe".to_string(),
+            "--extension-page=uBlock".to_string(),
+        ];
+        assert_eq!(
+            value_arg(&inline, "--extension-page").as_deref(),
+            Some("uBlock")
+        );
+        assert_eq!(value_arg(&inline[..1], "--extension-page"), None);
     }
 
     #[test]
