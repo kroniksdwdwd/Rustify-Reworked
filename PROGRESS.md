@@ -218,7 +218,8 @@ updated after every significant milestone. Status markers:
 - [x] Packaged build verified: `extension_page_requested name=ublock` →
       `navigate=extension` → `extension_page_open
       url=chrome-extension://<id>/dashboard.html`.
-- [ ] Publish the updated repository and the v0.4.1 release assets.
+- [x] Publish the updated repository and the v0.4.1 release assets:
+      <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.1>.
 
 
 ---
