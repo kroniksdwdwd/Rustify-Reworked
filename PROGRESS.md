@@ -183,9 +183,10 @@ updated after every significant milestone. Status markers:
 ### Stage 10 — Publication
 
 - [x] Fork contents replaced and pushed to
-      <https://github.com/kroniksdwdwd/Rustify-Reworked> (`main`, commit
-      `a2da4cb`); original files replaced by the rework, MIT licence and the
-      preserved original docs kept.
+      <https://github.com/kroniksdwdwd/Rustify-Reworked> (`main`); original
+      files replaced by the rework, MIT licence and the preserved original docs
+      kept. Commits are authored with the account's canonical GitHub noreply
+      identity so GitHub lists the fork owner under Contributors.
 - [x] Release published: <https://github.com/kroniksdwdwd/Rustify-Reworked/releases/tag/v0.4.0>
       with `Rustify-Reworked-0.4.0-x64-setup.exe`,
       `Rustify-Reworked-0.4.0-win64.zip` and `SHA256SUMS.txt`.

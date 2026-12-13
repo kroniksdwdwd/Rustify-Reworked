@@ -258,6 +258,13 @@ between processes, so private commit is not the same as physical RAM use.
 └── README.md
 ```
 
+## Contributors
+
+- **[@kroniksdwdwd](https://github.com/kroniksdwdwd)** — Rustify Reworked:
+  native-frame migration, modular rewrite, optimisation, packaging and release.
+- **[@new-Sinote](https://github.com/new-Sinote)** — author of the original
+  Rustify project this rework is derived from.
+
 ## Credits and licensing
 
 Rustify Reworked is a derivative of **Rustify** by the Rustify contributors:
